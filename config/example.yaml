@@ -1,4 +1,4 @@
-# insilico 설정 — CLI 인자로 개별 항목 오버라이드 가능
+# dockmd 설정 — CLI 인자로 개별 항목 오버라이드 가능
 target:
   name: OR51E2
   uniprot: Q9H255
@@ -93,7 +93,8 @@ cofold:                         # 모델별 on/off (모듈이 conda 환경을 �
   skip_boltz2: false
   skip_chai1: false
   skip_rfaa: true               # 가중치 필요
-  smart_residue_selection: true
+  include_ligand: false         # 소분자를 cofold 에 넣을지. 기본 false —
+                                #   Golf 가 포켓을 열어 두고 포즈는 도킹이 만든다
 
 structure:
   ph: 7.4
@@ -104,10 +105,6 @@ mlip:                           # AIMNet2 (막 삽입 '전' 단계)
   n_trials: 5
   max_steps: 500
   solvent_dielectric: 20
-
-cofold:
-  include_ligand: false         # 소분자를 cofold 에 넣을지. 기본 false —
-                                #   Golf 가 포켓을 열어 두고 포즈는 도킹이 만든다
 
 docking:                        # 깔때기 1단 — 리간드를 포켓에 넣는다
   exe: smina                    #   엔진. vina / gnina 도 같은 플래그를 받습니다

@@ -3,14 +3,55 @@ requires = ["setuptools>=61"]
 build-backend = "setuptools.build_meta"
 
 [project]
-name = "insilico"
+name = "dockmd"
 version = "0.1.0"
 description = "Peptide/ligand docking and MD pipeline for GPCRs"
 requires-python = ">=3.9"
-dependencies = ["numpy", "pandas", "pyyaml", "mdanalysis"]
+# setuptools >= 77 로 올리면 SPDX 형식(license = "MIT", license-files = ["LICENSE"])
+# 을 쓸 수 있다. 지금은 conda 환경의 구버전 setuptools 에서도 되는 형식으로 둔다.
+license = { text = "MIT" }
+classifiers = [
+    "License :: OSI Approved :: MIT License",
+    "Programming Language :: Python :: 3",
+    "Intended Audience :: Science/Research",
+    "Topic :: Scientific/Engineering :: Bio-Informatics",
+]
+
+# Imported by the stages that run in the base environment: cofold (wrapper),
+# pose_select, vs_exp, dock, pose_check, mmgbsa, traj, rrcs, aggregate,
+# receptor. All ship wheels, so `pip install -e .` stays a one-liner.
+dependencies = [
+    "numpy",
+    "pandas",
+    "pyyaml",
+    "mdanalysis",
+    "scipy",        # pose_select (assignment), cofold, structure_compare
+    "biopython",    # cofold, fix, pose_select, gpcrdb
+    "requests",     # gpcrdb (Ballesteros-Weinstein numbering lookup)
+    "rdkit",        # dock, pose_check, sequences
+    "posebusters",  # pose_check, small-molecule validity
+]
+
+[project.optional-dependencies]
+# `fix` and `refine_relax` need these. pdbfixer is sdist-only on PyPI and
+# builds against openmm, so `conda install -c conda-forge openmm pdbfixer`
+# is the reliable route.
+prep = ["openmm", "pdbfixer"]
+# ProLIF interaction fingerprints (analysis.fingerprint).
+fingerprint = ["prolif"]
+
+# Not installable from here, by design — these live in the per-stage conda
+# environments named under `envs:` in the config, or as external binaries:
+#   boltz-env     chai_lab, boltz, AlphaFold3
+#   surfdock-env  SurfDock                      (refine_redock)
+#   rosetta-env   Rosetta                       (refine_relax)
+#   aimnet2-env   aimnet2calc (not on PyPI), ase, torch
+#   gmx-env       GROMACS, gmx_MMPBSA           (membrane_md, qc, rest2, mmgbsa)
+#   pmx-env       pmx, xtb                      (fep, sqm_score)
+#   PATH          smina (dock), phenix.* (pose_check, peptide geometry)
 
 [tool.setuptools.packages.find]
-include = ["insilico*"]
+include = ["dockmd*"]
 
 [project.scripts]
-insilico = "insilico.cli:main"
+dockmd = "dockmd.cli:main"

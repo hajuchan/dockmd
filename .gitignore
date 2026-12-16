@@ -1,0 +1,77 @@
+# ---- Python -----------------------------------------------------------
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+.eggs/
+build/
+dist/
+.venv/
+venv/
+env/
+.python-version
+
+# ---- Testing / tooling ------------------------------------------------
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+.ipynb_checkpoints/
+
+# ---- Pipeline outputs -------------------------------------------------
+# `output_dir` defaults to run/. Add your own output directories here.
+run/
+runs/
+out/
+output/
+
+# Stage artifacts that can be regenerated, wherever they land
+*.npz
+*.npy
+
+# ---- MD trajectories and GROMACS state --------------------------------
+# These are large and reproducible from the input files; keep them out of git.
+*.xtc
+*.trr
+*.tpr
+*.edr
+*.cpt
+*.cpt.bak
+*.gro
+step*.log
+\#*\#
+traj*.pdb
+
+# ---- CHARMM-GUI ------------------------------------------------------
+# Membrane systems are built by hand, once per pose. Keep the archive you
+# downloaded outside the repo, or add its directory here.
+charmm-gui*/
+charmm_gui*/
+
+# ---- Structure prediction caches --------------------------------------
+# Model weights and per-run prediction output. Never commit weights.
+*.ckpt
+*.pt
+*.pth
+af3_output/
+boltz_results*/
+chai_output/
+.gpcrdb_cache/
+
+# ---- Documents / notes that are not part of the repo ------------------
+*.docx
+*.xlsx
+~$*
+
+# ---- OS / editor ------------------------------------------------------
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+*.swp
+
+# ---- Secrets ----------------------------------------------------------
+.env
+*.key
+credentials.json

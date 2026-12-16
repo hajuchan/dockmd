@@ -1,0 +1,147 @@
+# insilico 설정 — CLI 인자로 개별 항목 오버라이드 가능
+target:
+  name: OR51E2
+  uniprot: Q9H255
+  class: I                      # I | II  (보정 템플릿 선택에 사용)
+  experimental_structure: ~     # 실험 구조가 있으면 경로. 예측 구조를 여기에 대조한다.
+                                #   없으면 비워 두십시오 — 앙상블 분산으로 평가합니다.
+  sequence: inputs/or51e2.fasta
+
+ligand:
+  type: small_molecule          # small_molecule | peptide
+  smiles: "CCC(=O)[O-]"         # small_molecule 일 때
+  # sequence: inputs/pep20.fasta  # peptide 일 때 (~20잔기)
+  resname: LIG
+
+partners:                       # cofolding 에 함께 넣을 사슬
+  g_alpha: inputs/mini_gs.fasta
+  g_beta:  inputs/gb1.fasta
+  g_gamma: inputs/gg2.fasta
+  nb35:    inputs/nb35.fasta
+
+poses:                          # 앙상블 단계별 축소 (설계 B-1)
+  n_cofold: 16
+  n_refine: 5
+  n_md: 3
+  n_fep: 2
+  cluster_rmsd: 2.0
+
+validation:
+  reference_pdb: ~              # 있으면 self-docking 회귀 테스트 수행
+  reference_ligand: ~
+  pose_rmsd_cutoff: 2.0
+  require_posebusters: all
+  pocket_definition: orthosteric
+
+md:
+  lipid: POPC
+  forcefield: charmm36
+  equil_ns: 100
+  prod_ns: 200
+  apo_equil_ns: 200             # apo 포켓 이완이 느리므로 holo보다 길게
+
+fep:
+  route: pmx_protein            # pmx_protein | ligand_rbfe
+  repeats: 5
+  n_transitions: 150
+  transition_ps: 80
+
+mutations:
+  notation: bw                  # bw | resid
+  chain: A
+  list: []                      # 예: [{site: 5x43, to: ALA}]
+  charge_changing: auto
+  route: both                   # trajectory | fep | both
+
+envs:                           # 단계별 conda 환경 (기존 방식 유지)
+  cofold: boltz-env
+  redock: surfdock-env
+  relax: rosetta-env
+  mlip: aimnet2-env
+  md: gmx-env
+  fep: pmx-env
+
+analysis:
+  fingerprint:                  # ProLIF 상호작용 지문 (변이 효과의 1차 지표)
+    interactions: [Hydrophobic, HBDonor, HBAcceptor, PiStacking,
+                   Anionic, Cationic, VdWContact]
+    stride: 1
+    compare_threshold_pp: 20    # 이 %p 이상 변해야 lost/gained 로 분류
+  water:                        # 포켓 물 분석 (탈용매화·apo 수렴 판정)
+    pocket_radius: 5.0
+    water_resname: SOL
+    plateau_tol: 1.0            # 물 개수 평탄역 허용 오차(개)
+
+screening:                      # FEP 앞단 저비용 필터
+  endpoint:
+    method: gb                  # gb | pb | both
+    igb: 8                      # 8=GBNeck2
+    saltcon: 0.15
+    interval: 10
+    top_n_to_fep: 5             # 여기서 상위 N개만 알케미컬로 보냄
+
+validation_extra:
+  sqm_rescore:                  # 포즈 게이트 보강 (매몰 포켓 decoy 구별)
+    enabled: true
+    engine: xtb
+    gfn: 2
+    radius: 6.0                 # 절단 포켓 반경
+    solvent: water              # ALPB. none 이면 기체상
+
+cofold:                         # 모델별 on/off (모듈이 conda 환경을 자체 처리)
+  skip_af3: false
+  skip_boltz2: false
+  skip_chai1: false
+  skip_rfaa: true               # 가중치 필요
+  smart_residue_selection: true
+
+structure:
+  ph: 7.4
+  pocket_radius: 8.0
+
+mlip:                           # AIMNet2 (막 삽입 '전' 단계)
+  constrain_mode: pocket_sidechain
+  n_trials: 5
+  max_steps: 500
+  solvent_dielectric: 20
+
+cofold:
+  include_ligand: false         # 소분자를 cofold 에 넣을지. 기본 false —
+                                #   Golf 가 포켓을 열어 두고 포즈는 도킹이 만든다
+
+docking:                        # 깔때기 1단 — 리간드를 포켓에 넣는다
+  exe: smina                    #   엔진. vina / gnina 도 같은 플래그를 받습니다
+  n_poses: 10                   #   도킹이 돌려줄 포즈 수
+  n_conformers: 8               #   입력 리간드 conformer 수 (Glide 의 ConfGen 자리).
+                                #   강체 수용체 도킹은 입력 conformer 가 덮는 만큼만 탐색합니다
+  box: 22.0                     #   박스 한 변 (Å)
+  exhaustiveness: 16
+  scoring: ~                    #   예: vinardo. 비우면 smina 기본값
+  cpu: ~
+  center: ~                     #   박스 중심을 직접 줄 때 [x, y, z]
+  pocket_bw: []                 #   BW 로 포켓을 정의할 때 (예: ['3x32', '6x51'])
+                                #   중심 우선순위: center > 실험 구조 리간드 > pocket_bw
+
+stages:                         # 깔때기의 어느 단을 켤지. 비우면 리간드 종류별 기본값
+  enable: ~                     #   소분자: refine_relax + sqm_score / 펩타이드: refine_relax
+
+complex:                        # 함께 접을 파트너 (서열을 직접 붙여 넣는다)
+  preset: none                  #   config/complexes.yaml 에 서열을 붙여 넣은 뒤 golf 로 바꾸십시오.
+                                #   target.kind: or 이면 비워 둬도 golf 가 자동 적용됩니다
+  partners: {}                  #   프리셋을 덮어쓰거나 직접 지정:
+                                #     g_alpha: |
+                                #       MGAGASAEEK...
+
+membrane:                       # CHARMM-GUI 수동 단계의 산출물을 여기에
+  charmm_dir: ~                 # 비어 있으면 membrane_md 앞에서 멈춘다
+  charmm_dir_per_pose: {}       # 포즈 앙상블이면 포즈마다 하나씩
+                                #   pose_001: /path/to/charmm_gui_pose_001
+  topology: ~
+  ligand_itp: ~
+
+rest2:
+  n_replicas: 12
+  max_temp: 700.0
+  time_ns: 50
+  pocket_radius: 8.0
+  ligand_rmsd_radius: 2.5

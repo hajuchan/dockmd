@@ -1,0 +1,34 @@
+# 복합체 프리셋 — 수용체와 함께 접을 파트너 서열
+# =============================================================================
+# 서열은 UniProt 의 Sequence 항목에서 복사해 아래 따옴표 블록에 붙여 넣으십시오.
+# 위치 번호와 공백이 같이 복사돼도 됩니다 — 입력 단계에서 정리합니다.
+# 핵산 서열(CDS)을 붙여 넣으면 거부됩니다.
+#
+# 설정에서 쓰는 법:
+#     complex:
+#       preset: golf
+#
+# 역할 이름은 receptor.json 의 chains 역할과 같아야 합니다
+# (g_alpha / g_beta / g_gamma / nanobody) — 그래야 나중에 decompose 로
+# 특정 체인을 떼어낼 때 같은 이름으로 지목됩니다.
+
+golf:
+  description: >
+    OR + Golf 이형삼량체. Golf 가 세포내 쪽에서 수용체를 holo 형태로 고정하므로
+    포켓이 열린 채로 유지되고, 리간드는 cofold 에 넣지 않고 그 포켓에 도킹한다.
+  partners:
+    # GNAL (Gα-olf). 주의: 기존 Golf arm 은 full-length 381잔기였습니다
+    # (papers/or51e2_temporal/ahd_wobble_efficacy.py 기록). mini-G 구성체를
+    # 붙여 넣으면 길이 경고가 뜹니다 — 다른 계가 됩니다.
+    g_alpha: ""
+    # GNB1 (Gβ1)
+    g_beta: ""
+    # Gγ — 쓰시는 아형(GNG2 / GNG13 등)의 서열
+    g_gamma: ""
+
+gs_minig:
+  description: mini-Gs 단독 (레거시 모드). Gβγ 없이 Gα 만.
+  partners:
+    mini_gas: ""
+
+# 직접 쓰실 프리셋을 여기 추가하시면 됩니다.
